@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>0013 · AUTH</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:opsz@14..32&display=swap" rel="stylesheet" />
+    <style>
+        /* ----- ОБЩИЕ СТИЛИ (без изменений) ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #0a0a0a;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .bg-code {
+            position: fixed;
+            bottom: 5%;
+            right: 5%;
+            font-family: 'Orbitron', monospace;
+            font-weight: 900;
+            font-size: 14vw;
+            color: rgba(255,255,255,0.025);
+            letter-spacing: 0.1em;
+            pointer-events: none;
+            z-index: 0;
+            transform: rotate(-4deg);
+            user-select: none;
+        }
+        .dollar-container {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .dollar {
+            position: absolute;
+            font-family: 'Inter', sans-serif;
+            font-weight: 900;
+            font-size: 1.4rem;
+            color: #222;
+            text-shadow: 0 0 4px rgba(255,255,255,0.08), 0 0 8px rgba(0,0,0,0.9);
+            opacity: 0.5;
+            animation: flyDollar linear infinite;
+            user-select: none;
+            letter-spacing: -2px;
+            transform: rotate(15deg);
+            white-space: nowrap;
+        }
+        .dollar::before {
+            content: "$";
+            font-size: inherit;
+            color: #1a1a1a;
+            text-shadow: 0 0 2px #555, 0 0 6px #000;
+        }
+        @keyframes flyDollar {
+            0%   { transform: translate(0,0) rotate(0deg) scale(1); opacity:0.2; }
+            25%  { transform: translate(10vw,-15vh) rotate(20deg) scale(1.2); opacity:0.6; }
+            50%  { transform: translate(-5vw,-30vh) rotate(-10deg) scale(0.9); opacity:0.8; }
+            75%  { transform: translate(15vw,-45vh) rotate(25deg) scale(1.1); opacity:0.5; }
+            100% { transform: translate(0,-60vh) rotate(0deg) scale(1); opacity:0.1; }
+        }
+        .made-by {
+            position: fixed;
+            left: 30px;
+            bottom: 30px;
+            z-index: 3;
+            font-family: 'Orbitron', monospace;
+            font-weight: 400;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.1);
+            text-transform: uppercase;
+            pointer-events: none;
+            user-select: none;
+            line-height: 1.6;
+        }
+        .music-btn {
+            position: fixed;
+            right: 30px;
+            bottom: 30px;
+            z-index: 3;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: rgba(255,255,255,0.4);
+            cursor: pointer;
+            transition: 0.3s;
+            backdrop-filter: blur(4px);
+            text-decoration: none;
+            user-select: none;
+        }
+        .music-btn:hover {
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+            transform: scale(1.05);
+        }
+        .card {
+            position: relative;
+            z-index: 2;
+            background: rgba(14, 14, 14, 0.88);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 32px;
+            padding: 42px 36px;
+            max-width: 460px;
+            width: 100%;
+            box-shadow: 0 30px 60px -20px rgba(0,0,0,0.9);
+            transition: border-color 0.3s;
+        }
+        .card h1 {
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            font-size: 20px;
+            letter-spacing: 2px;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        .card .sub {
+            font-size: 13px;
+            color: rgba(255,255,255,0.3);
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            padding-bottom: 18px;
+            margin-bottom: 24px;
+            letter-spacing: 0.5px;
+        }
+        .field {
+            margin-bottom: 18px;
+        }
+        .field label {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.35);
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        .field input,
+        .field textarea {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 14px;
+            color: #fff;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            transition: 0.2s;
+            outline: none;
+        }
+        .field input:focus,
+        .field textarea:focus {
+            border-color: rgba(255,255,255,0.25);
+            background: rgba(255,255,255,0.07);
+        }
+        .field textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .field input[readonly] {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: #fff;
+            color: #0b0b0b;
+            border: none;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 6px;
+            letter-spacing: 0.3px;
+        }
+        .btn:hover {
+            background: rgba(255,255,255,0.85);
+            transform: scale(1.01);
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .btn-secondary {
+            background: transparent;
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        .section {
+            display: none;
+            animation: fadeUp 0.4s ease;
+        }
+        .section.active {
+            display: block;
+        }
+        #status {
+            margin-top: 16px;
+            font-size: 14px;
+            color: rgba(255,255,255,0.4);
+            text-align: center;
+            min-height: 24px;
+        }
+        #status.success { color: #6fcf97; }
+        #status.error   { color: #f28b82; }
+        .welcome-msg {
+            text-align: center;
+            padding: 10px 0;
+        }
+        .welcome-msg p {
+            color: rgba(255,255,255,0.6);
+            font-size: 15px;
+            margin-bottom: 20px;
+        }
+        .profile-info {
+            margin-bottom: 20px;
+        }
+        .profile-info .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .profile-info .info-row .label {
+            color: rgba(255,255,255,0.4);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .profile-info .info-row .value {
+            color: #fff;
+            font-weight: 500;
+            font-size: 15px;
+        }
+        @keyframes fadeUp {
+            0%   { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 640px) {
+            .card { padding: 28px 20px; }
+            .made-by { font-size: 0.7rem; left: 15px; bottom: 15px; }
+            .bg-code { font-size: 20vw; }
+            .music-btn { right: 15px; bottom: 15px; width: 40px; height: 40px; font-size: 18px; }
+        }
+
+        .login-error {
+            color: #f28b82;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        /* Убираем подзаголовок на странице входа */
+        .login-sub {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Фоновые элементы -->
+    <div class="bg-code">0013</div>
+    <div class="dollar-container" id="dollarContainer"></div>
+    <div class="made-by">
+        made by FOMA0013<br />
+        FOR DYNAMO &amp; TROYA TEAM
+    </div>
+    <a href="https://www.youtube.com/results?search_query=криминальный+бит+плейлист" target="_blank" class="music-btn" title="Открыть плейлист Криминальный бит (YouTube)">🎵</a>
+
+    <!-- Основная карточка -->
+    <div class="card" id="mainCard">
+
+        <!-- ===== СТРАНИЦА ВХОДА ===== -->
+        <div id="loginPage">
+            <h1>0013 · LOGIN</h1>
+            <!-- Подзаголовок скрыт, чтобы поля были пустыми и никаких подсказок -->
+            <div class="sub login-sub" style="display:none;"></div>
+            <div class="field">
+                <label for="loginInput">Логин</label>
+                <input type="text" id="loginInput" />
+            </div>
+            <div class="field">
+                <label for="passwordInput">Пароль</label>
+                <input type="password" id="passwordInput" />
+            </div>
+            <button class="btn" id="loginBtn">Войти</button>
+            <div id="loginError" class="login-error" style="display:none;">Неверный логин или пароль</div>
+        </div>
+
+        <!-- ===== ОСНОВНОЙ КОНТЕНТ (после входа) ===== -->
+        <div id="appContent" style="display:none;">
+            <h1 id="headerTitle">0013 · AUTH</h1>
+            <div class="sub" id="headerSub">верификация через SMS</div>
+
+            <!-- Шаг 1: отправка SMS -->
+            <form id="smsForm" class="section active">
+                <div class="field">
+                    <label for="phone">Номер телефона (РФ)</label>
+                    <input type="tel" id="phone" placeholder="7 999 123 45 67" required />
+                </div>
+                <div class="field">
+                    <label for="message">Текст сообщения</label>
+                    <textarea id="message" placeholder="Введите текст..." required></textarea>
+                </div>
+                <button type="submit" class="btn" id="sendBtn">Отправить SMS</button>
+            </form>
+
+            <!-- Шаг 2: ввод кода -->
+            <div class="section" id="codeSection">
+                <div class="field">
+                    <label for="code">Код из SMS</label>
+                    <input type="text" id="code" placeholder="Например, 4821" maxlength="6" />
+                </div>
+                <button class="btn" id="verifyBtn">Войти</button>
+            </div>
+
+            <!-- Шаг 3: приветствие -->
+            <div class="section" id="welcomeSection">
+                <div class="welcome-msg">
+                    <p style="font-size:18px; color:#fff; font-weight:500;">✅ Добро пожаловать!</p>
+                    <p>Доступ предоставлен.</p>
+                    <button class="btn" id="goToAccountBtn">Перейти в личный кабинет</button>
+                </div>
+            </div>
+
+            <!-- Шаг 4: редактирование аккаунта -->
+            <div class="section" id="accountSection">
+                <h2 style="font-family:'Orbitron',monospace; font-size:16px; color:#fff; margin-bottom:18px; letter-spacing:1px;">Аккаунт</h2>
+                <div class="field">
+                    <label for="accountFio">ФИО</label>
+                    <input type="text" id="accountFio" placeholder="Иванов Иван Иванович" />
+                </div>
+                <div class="field">
+                    <label for="accountPhone">Номер телефона</label>
+                    <input type="text" id="accountPhone" readonly />
+                </div>
+                <button class="btn" id="saveAccountBtn">Сохранить</button>
+                <button class="btn btn-secondary" id="backToWelcomeBtn" style="margin-top:10px;">Назад</button>
+            </div>
+
+            <!-- Шаг 5: Личный кабинет -->
+            <div class="section" id="profileSection">
+                <h2 style="font-family:'Orbitron',monospace; font-size:16px; color:#fff; margin-bottom:8px; letter-spacing:1px;">Личный кабинет</h2>
+                <div class="sub" style="border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 12px; margin-bottom: 18px;">
+                    здравствуйте, <span id="profileGreeting" style="color:#fff; font-weight:500;">пользователь</span>
+                </div>
+                <div class="profile-info">
+                    <div class="info-row">
+                        <span class="label">ФИО</span>
+                        <span class="value" id="profileFio">—</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Телефон</span>
+                        <span class="value" id="profilePhone">—</span>
+                    </div>
+                </div>
+                <button class="btn" id="editProfileBtn">Редактировать</button>
+                <button class="btn btn-secondary" id="logoutBtn" style="margin-top:10px;">Выйти</button>
+            </div>
+
+            <div id="status"></div>
+        </div>
+    </div>
+
+    <script>
+        // ----- ГЕНЕРАЦИЯ ДОЛЛАРОВ (20 шт) -----
+        (function createDollars() {
+            const container = document.getElementById('dollarContainer');
+            const count = 20;
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('div');
+                el.className = 'dollar';
+                el.style.left = Math.random() * 100 + '%';
+                el.style.top = Math.random() * 100 + '%';
+                el.style.animationDuration = (18 + Math.random() * 25) + 's';
+                el.style.animationDelay = (Math.random() * 15) + 's';
+                el.style.fontSize = (0.8 + Math.random() * 1.5) + 'rem';
+                el.style.opacity = 0.3 + Math.random() * 0.4;
+                el.style.transform = `rotate(${Math.random() * 360}deg)`;
+                container.appendChild(el);
+            }
+        })();
+
+        // ----- ЗВУК ПОПОЛНЕНИЯ -----
+        function playSuccessSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc1 = audioCtx.createOscillator();
+                const gain1 = audioCtx.createGain();
+                osc1.type = 'sine';
+                osc1.frequency.value = 880;
+                gain1.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain1.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                osc1.connect(gain1);
+                gain1.connect(audioCtx.destination);
+                osc1.start();
+                osc1.stop(audioCtx.currentTime + 0.3);
+
+                const osc2 = audioCtx.createOscillator();
+                const gain2 = audioCtx.createGain();
+                osc2.type = 'sine';
+                osc2.frequency.value = 660;
+                gain2.gain.setValueAtTime(0.2, audioCtx.currentTime + 0.1);
+                gain2.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                osc2.connect(gain2);
+                gain2.connect(audioCtx.destination);
+                osc2.start(audioCtx.currentTime + 0.1);
+                osc2.stop(audioCtx.currentTime + 0.4);
+            } catch (e) {}
+        }
+
+        // ----- ПЕРЕКЛЮЧЕНИЕ СЕКЦИЙ (внутри приложения) -----
+        const sections = {
+            sms: document.getElementById('smsForm'),
+            code: document.getElementById('codeSection'),
+            welcome: document.getElementById('welcomeSection'),
+            account: document.getElementById('accountSection'),
+            profile: document.getElementById('profileSection')
+        };
+
+        function showSection(name) {
+            Object.keys(sections).forEach(key => {
+                sections[key].classList.toggle('active', key === name);
+            });
+        }
+
+        // ----- DOM-элементы -----
+        const loginPage = document.getElementById('loginPage');
+        const appContent = document.getElementById('appContent');
+        const loginInput = document.getElementById('loginInput');
+        const passwordInput = document.getElementById('passwordInput');
+        const loginBtn = document.getElementById('loginBtn');
+        const loginError = document.getElementById('loginError');
+
+        const status = document.getElementById('status');
+        const phoneInput = document.getElementById('phone');
+        const messageInput = document.getElementById('message');
+        const codeInput = document.getElementById('code');
+        const sendBtn = document.getElementById('sendBtn');
+        const verifyBtn = document.getElementById('verifyBtn');
+        const goToAccountBtn = document.getElementById('goToAccountBtn');
+        const backToWelcomeBtn = document.getElementById('backToWelcomeBtn');
+        const saveAccountBtn = document.getElementById('saveAccountBtn');
+        const editProfileBtn = document.getElementById('editProfileBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const accountPhone = document.getElementById('accountPhone');
+        const accountFio = document.getElementById('accountFio');
+        const profileFio = document.getElementById('profileFio');
+        const profilePhone = document.getElementById('profilePhone');
+        const profileGreeting = document.getElementById('profileGreeting');
+        const headerTitle = document.getElementById('headerTitle');
+        const headerSub = document.getElementById('headerSub');
+
+        let lastPhone = '';
+        let userFio = '';
+
+        // ----- ФУНКЦИЯ ВХОДА -----
+        function performLogin() {
+            const login = loginInput.value.trim();
+            const pass = passwordInput.value.trim();
+            if (login === 'FOMA0013' && pass === '0013') {
+                loginError.style.display = 'none';
+                loginPage.style.display = 'none';
+                appContent.style.display = 'block';
+                showSection('sms');
+                status.textContent = '';
+                status.className = '';
+            } else {
+                loginError.style.display = 'block';
+                loginError.textContent = 'Неверный логин или пароль';
+            }
+        }
+
+        loginBtn.addEventListener('click', performLogin);
+        loginInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') performLogin(); });
+        passwordInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') performLogin(); });
+
+        // ----- ВЫХОД (возврат на страницу входа) -----
+        function logout() {
+            userFio = '';
+            lastPhone = '';
+            phoneInput.value = '';
+            messageInput.value = '';
+            codeInput.value = '';
+            sendBtn.disabled = false;
+            sendBtn.style.opacity = '1';
+            headerTitle.textContent = '0013 · AUTH';
+            headerSub.textContent = 'верификация через SMS';
+            document.querySelector('.card').style.borderColor = 'rgba(255,255,255,0.06)';
+            status.textContent = '';
+            status.className = '';
+            loginPage.style.display = 'block';
+            appContent.style.display = 'none';
+            loginError.style.display = 'none';
+            // Очищаем поля входа
+            loginInput.value = '';
+            passwordInput.value = '';
+        }
+
+        // ----- ВСЯ ЛОГИКА ПРИЛОЖЕНИЯ -----
+        document.getElementById('smsForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const phone = phoneInput.value.trim();
+            const message = messageInput.value.trim();
+
+            if (!phone || !message) {
+                status.textContent = 'Заполните все поля';
+                status.className = 'error';
+                return;
+            }
+            const raw = phone.replace(/\D/g, '');
+            if (raw.length < 10) {
+                status.textContent = 'Некорректный номер';
+                status.className = 'error';
+                return;
+            }
+
+            status.textContent = 'Отправка...';
+            status.className = '';
+
+            try {
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                lastPhone = raw;
+                status.textContent = '✓ SMS отправлен. Код отправлен на ваш номер.';
+                status.className = 'success';
+                showSection('code');
+                codeInput.value = '';
+                codeInput.focus();
+                sendBtn.disabled = true;
+                sendBtn.style.opacity = '0.5';
+            } catch (err) {
+                status.textContent = 'Ошибка отправки';
+                status.className = 'error';
+            }
+        });
+
+        verifyBtn.addEventListener('click', function() {
+            const code = codeInput.value.trim();
+            if (!code) {
+                status.textContent = 'Введите код из SMS';
+                status.className = 'error';
+                return;
+            }
+            if (/^\d{4,6}$/.test(code)) {
+                playSuccessSound();
+                status.textContent = '';
+                status.className = '';
+                headerTitle.textContent = 'ДОСТУП ОТКРЫТ';
+                headerSub.textContent = 'вы авторизованы';
+                document.querySelector('.card').style.borderColor = 'rgba(255,255,255,0.2)';
+                showSection('welcome');
+            } else {
+                status.textContent = 'Неверный код. Попробуйте снова.';
+                status.className = 'error';
+            }
+        });
+
+        goToAccountBtn.addEventListener('click', function() {
+            accountPhone.value = lastPhone;
+            accountFio.value = userFio || '';
+            showSection('account');
+        });
+
+        backToWelcomeBtn.addEventListener('click', function() {
+            showSection('welcome');
+        });
+
+        saveAccountBtn.addEventListener('click', function() {
+            const fio = accountFio.value.trim();
+            if (!fio) {
+                status.textContent = 'Введите ФИО';
+                status.className = 'error';
+                return;
+            }
+            userFio = fio;
+            profileFio.textContent = userFio;
+            profilePhone.textContent = lastPhone;
+            profileGreeting.textContent = userFio.split(' ')[0] || 'пользователь';
+
+            status.textContent = '✅ Данные сохранены!';
+            status.className = 'success';
+            showSection('profile');
+        });
+
+        editProfileBtn.addEventListener('click', function() {
+            accountFio.value = userFio;
+            accountPhone.value = lastPhone;
+            showSection('account');
+        });
+
+        logoutBtn.addEventListener('click', function() {
+            logout();
+        });
+
+        // Изначально показываем страницу входа с пустыми полями
+        loginPage.style.display = 'block';
+        appContent.style.display = 'none';
+    </script>
+</body>
+</html>
